@@ -1,0 +1,49 @@
+---
+version: 3
+
+build_arg_defaults:
+  ANSIBLE_GALAXY_CLI_COLLECTION_OPTS: '--upgrade'
+
+dependencies:
+  python_interpreter:
+    python_path: /usr/bin/python3.12
+  galaxy:
+    collections:
+      - name: netbox.netbox
+        version: 3.23.0
+      - name: f5networks.f5_bigip
+        version: 3.14.0
+      - name: f5networks.f5_modules
+        version: 1.42.0
+      - name: f5networks.f5os
+        version: 1.22.0
+  python:
+    - selinux
+    - dnspython
+    - psutil
+    - netaddr
+    - f5-sdk==3.0.21
+    - objectpath==0.6.1
+    - packaging==24.1
+  system:
+    - findutils [platform:rpm]
+    - systemd-devel [platform:rpm]
+    - python3.12-devel [platform:rpm]
+    - gcc [platform:rpm]
+
+images:
+  base_image:
+    name: registry.redhat.io/ansible-automation-platform-27/ee-minimal-rhel9:2.16
+
+options:
+  package_manager_path: /usr/bin/microdnf
+
+additional_build_files:
+  - src: /etc/ansible/ansible.cfg
+    dest: configs
+
+additional_build_steps:
+  prepend_galaxy:
+    - ADD _build/configs/ansible.cfg ${HOME}/.ansible.cfg
+...
+
